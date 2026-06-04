@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Reserve: Wine Quality AI Predictor</title>
+    <meta name="description" content="Predict wine quality instantly using our advanced Random Forest AI model trained on physicochemical properties.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- CSS File -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="wine-theme-red">
+    <div class="glass-bg-blur"></div>
+    <div class="background-decorations">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <header class="app-header">
+        <div class="logo">
+            <span class="logo-icon">🍷</span>
+            <div class="logo-text">
+                <h1>Grand Reserve</h1>
+                <span class="subtitle">Wine Quality AI Predictor</span>
+            </div>
+        </div>
+        <div class="model-badge">
+            <span class="badge-dot animate-pulse"></span>
+            <span class="badge-text">Random Forest Engine v1.0</span>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- LEFT COLUMN: Inputs & Presets -->
+        <section class="controls-panel card glassmorphic">
+            <h2 class="section-title">Wine Characteristics</h2>
+            <p class="section-desc">Adjust the chemical parameters or select a preset to analyze quality.</p>
+
+            <!-- Presets Section -->
+            <div class="presets-container">
+                <span class="label-heading">Presets:</span>
+                <div class="preset-buttons">
+                    <button class="btn-preset active" id="preset-bold-red" data-preset="bold-red">Bold Cabernet (Red)</button>
+                    <button class="btn-preset" id="preset-crisp-white" data-preset="crisp-white">Crisp Chardonnay (White)</button>
+                    <button class="btn-preset" id="preset-sweet-white" data-preset="sweet-white">Sweet Moscato (White)</button>
+                    <button class="btn-preset" id="preset-award-premium" data-preset="award-premium">Award Winning Premium</button>
+                    <button class="btn-preset" id="preset-average-table" data-preset="average-table">Standard Table Red</button>
+                </div>
+            </div>
+
+            <!-- Wine Type Toggle -->
+            <div class="wine-type-selector">
+                <span class="label-heading">Wine Type:</span>
+                <div class="toggle-group">
+                    <input type="radio" id="type-red" name="wine-type" value="red" checked>
+                    <label for="type-red" class="toggle-btn red-label">
+                        <span class="icon">🍷</span> Red Wine
+                    </label>
+                    <input type="radio" id="type-white" name="wine-type" value="white">
+                    <label for="type-white" class="toggle-btn white-label">
+                        <span class="icon">🥂</span> White Wine
+                    </label>
+                </div>
+            </div>
+
+            <!-- Sliders Grid -->
+            <div class="sliders-grid">
+                <!-- Group 1: Acidity & pH -->
+                <div class="slider-group-header">Acidity & pH</div>
+                
+                <div class="slider-box" id="box-fixed_acidity">
+                    <div class="slider-info">
+                        <label for="fixed_acidity">Fixed Acidity <span class="unit">(g/dm³)</span></label>
+                        <span class="slider-val" id="val-fixed_acidity">7.4</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="fixed_acidity" step="0.1">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">4.0</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">16.0</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-volatile_acidity">
+                    <div class="slider-info">
+                        <label for="volatile_acidity">Volatile Acidity <span class="unit">(g/dm³)</span></label>
+                        <span class="slider-val" id="val-volatile_acidity">0.3</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="volatile_acidity" step="0.01">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">0.08</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">1.6</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-citric_acid">
+                    <div class="slider-info">
+                        <label for="citric_acid">Citric Acid <span class="unit">(g/dm³)</span></label>
+                        <span class="slider-val" id="val-citric_acid">0.3</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="citric_acid" step="0.01">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">0.0</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">1.0</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-pH">
+                    <div class="slider-info">
+                        <label for="pH">pH <span class="unit">(Acidic vs Basic)</span></label>
+                        <span class="slider-val" id="val-pH">3.2</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="pH" step="0.01">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">2.7</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">4.0</span>
+                    </div>
+                </div>
+
+                <!-- Group 2: Composition & Sugar -->
+                <div class="slider-group-header">Body & Sweetness</div>
+
+                <div class="slider-box" id="box-residual_sugar">
+                    <div class="slider-info">
+                        <label for="residual_sugar">Residual Sugar <span class="unit">(g/dm³)</span></label>
+                        <span class="slider-val" id="val-residual_sugar">2.5</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="residual_sugar" step="0.1">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">0.6</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">65.8</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-chlorides">
+                    <div class="slider-info">
+                        <label for="chlorides">Chlorides <span class="unit">(g/dm³)</span></label>
+                        <span class="slider-val" id="val-chlorides">0.05</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="chlorides" step="0.001">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">0.009</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">0.6</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-density">
+                    <div class="slider-info">
+                        <label for="density">Density <span class="unit">(g/cm³)</span></label>
+                        <span class="slider-val" id="val-density">0.996</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="density" step="0.0001">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">0.987</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">1.039</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-alcohol">
+                    <div class="slider-info">
+                        <label for="alcohol">Alcohol <span class="unit">(% vol)</span></label>
+                        <span class="slider-val" id="val-alcohol">10.5</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="alcohol" step="0.1">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">8.0</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">14.9</span>
+                    </div>
+                </div>
+
+                <!-- Group 3: Preservatives & Additives -->
+                <div class="slider-group-header">Preservatives & Sulphur</div>
+
+                <div class="slider-box" id="box-free_sulfur_dioxide">
+                    <div class="slider-info">
+                        <label for="free_sulfur_dioxide">Free SO₂ <span class="unit">(mg/dm³)</span></label>
+                        <span class="slider-val" id="val-free_sulfur_dioxide">30</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="free_sulfur_dioxide" step="1">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">1</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">289</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-total_sulfur_dioxide">
+                    <div class="slider-info">
+                        <label for="total_sulfur_dioxide">Total SO₂ <span class="unit">(mg/dm³)</span></label>
+                        <span class="slider-val" id="val-total_sulfur_dioxide">115</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="total_sulfur_dioxide" step="1">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">6</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">440</span>
+                    </div>
+                </div>
+
+                <div class="slider-box" id="box-sulphates">
+                    <div class="slider-info">
+                        <label for="sulphates">Sulphates <span class="unit">(g/dm³)</span></label>
+                        <span class="slider-val" id="val-sulphates">0.53</span>
+                    </div>
+                    <input type="range" class="wine-slider" id="sulphates" step="0.01">
+                    <div class="slider-range-labels">
+                        <span class="min-lbl">0.22</span>
+                        <span class="mean-marker" title="Dataset Average"></span>
+                        <span class="max-lbl">2.0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Predictions & Explanations -->
+        <section class="results-panel">
+            <!-- Prediction Overview Card -->
+            <div class="card glassmorphic prediction-card">
+                <h2 class="card-subtitle">AI Analysis Result</h2>
+                
+                <div class="gauge-and-stars">
+                    <!-- Circular Gauge -->
+                    <div class="gauge-wrapper">
+                        <svg class="gauge-svg" viewBox="0 0 100 100">
+                            <circle class="gauge-track" cx="50" cy="50" r="40"></circle>
+                            <circle class="gauge-fill" cx="50" cy="50" r="40" id="gauge-fill-circle"></circle>
+                        </svg>
+                        <div class="gauge-text">
+                            <span class="score-number" id="pred-score">-.-</span>
+                            <span class="score-max">/ 10</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Stars Rating -->
+                    <div class="rating-display">
+                        <div class="stars-outer">
+                            <div class="stars-inner" id="stars-fill-element"></div>
+                        </div>
+                        <div class="quality-label" id="quality-tier">Analyzing...</div>
+                    </div>
+                </div>
+
+                <div class="wine-desc-box" id="wine-profile-summary">
+                    <!-- Dynamic text description will go here -->
+                </div>
+            </div>
+
+            <!-- Wine Chemistry Insights Card -->
+            <div class="card glassmorphic insights-card">
+                <h2 class="section-title">Chemical Profile Analysis</h2>
+                <p class="section-desc">Comparison of current settings against typical dataset distributions.</p>
+                <div class="insights-grid" id="insights-container">
+                    <!-- Dynamic comparison indicators will be inserted here -->
+                </div>
+            </div>
+
+            <!-- AI Model Explanations & Importance -->
+            <div class="card glassmorphic importance-card">
+                <h2 class="section-title">Feature Importance (Model Weight)</h2>
+                <p class="section-desc">This is how much weight the AI model places on each parameter when predicting quality.</p>
+                <div class="importance-bars-container" id="importance-container">
+                    <!-- Dynamic progress bars for feature importances -->
+                </div>
+            </div>
+            
+            <!-- Technical Stats Accordion -->
+            <div class="card glassmorphic stats-card">
+                <div class="stats-header" id="stats-accordion-toggle">
+                    <span class="toggle-icon">⚙️</span>
+                    <h3>Model Verification & Metrics</h3>
+                    <span class="arrow-icon">▼</span>
+                </div>
+                <div class="stats-content hidden" id="stats-accordion-content">
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <span class="metric-lbl">Total Samples</span>
+                            <span class="metric-val" id="meta-samples">6,497</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-lbl">R² (Coefficient of Determination)</span>
+                            <span class="metric-val" id="meta-r2">0.000</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-lbl">Mean Absolute Error (MAE)</span>
+                            <span class="metric-val" id="meta-mae">0.000</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-lbl">Mean Squared Error (MSE)</span>
+                            <span class="metric-val" id="meta-mse">0.000</span>
+                        </div>
+                    </div>
+                    <div class="explanation-note">
+                        <p><strong>Note:</strong> Prediction calculations are performed locally in real time. We serialized scikit-learn's Random Forest trees, enabling instant edge predictions with zero server latency.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>&copy; 2026 Grand Reserve AI. Developed using standard physicochemical analytics. Drink responsibly.</p>
+    </footer>
+
+    <!-- Load scripts. model_data.js defines WINE_MODEL_DATA, and app.js runs the code -->
+    <script src="model_data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
